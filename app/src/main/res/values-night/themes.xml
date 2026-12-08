@@ -1,0 +1,18 @@
+<resources>
+    <style name="Base.Theme.FITNEXUS" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/emerald_primary</item>
+        <item name="colorOnPrimary">@color/emerald_deep</item>
+        <item name="colorPrimaryContainer">@color/emerald_container</item>
+        <item name="colorOnPrimaryContainer">@color/emerald_on_container</item>
+        <item name="colorSecondary">@color/emerald_accent</item>
+        <item name="colorOnSecondary">@color/emerald_deep</item>
+        <item name="colorSecondaryContainer">@color/emerald_container</item>
+        <item name="colorOnSecondaryContainer">@color/emerald_on_container</item>
+        <item name="android:colorBackground">@color/bg_canvas</item>
+        <item name="colorSurface">@color/bg_surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/stroke_subtle</item>
+        <item name="colorError">@color/status_error</item>
+    </style>
+</resources>

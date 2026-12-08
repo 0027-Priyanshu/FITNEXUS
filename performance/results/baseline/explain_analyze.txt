@@ -1,0 +1,209 @@
+=== BASELINE OLTP QUERY 1: REVENUE BY LOCATION (2026-06-07..2026-12-07) ===
+                                                                  QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=107.66..107.83 rows=70 width=614) (actual time=1.710..1.717 rows=12 loops=1)
+   Sort Key: ((COALESCE(pay.total_revenue, 0.00) - COALESCE(rfd.total_refunds, 0.00))) DESC, l.code
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=46
+   ->  Hash Left Join  (cost=94.25..105.51 rows=70 width=614) (actual time=1.632..1.662 rows=12 loops=1)
+         Hash Cond: (l.id = rfd.location_id)
+         Filter: ((pay.location_id IS NOT NULL) OR (rfd.location_id IS NOT NULL))
+         Buffers: shared hit=40
+         ->  Hash Left Join  (cost=88.08..98.97 rows=70 width=550) (actual time=1.528..1.544 rows=12 loops=1)
+               Hash Cond: (l.id = pay.location_id)
+               Buffers: shared hit=37
+               ->  Seq Scan on locations l  (cost=0.00..10.70 rows=70 width=502) (actual time=0.007..0.010 rows=12 loops=1)
+                     Buffers: shared hit=1
+               ->  Hash  (cost=87.93..87.93 rows=12 width=48) (actual time=1.510..1.511 rows=12 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=36
+                     ->  Subquery Scan on pay  (cost=87.66..87.93 rows=12 width=48) (actual time=1.492..1.500 rows=12 loops=1)
+                           Buffers: shared hit=36
+                           ->  HashAggregate  (cost=87.66..87.81 rows=12 width=48) (actual time=1.491..1.497 rows=12 loops=1)
+                                 Group Key: payments.location_id
+                                 Batches: 1  Memory Usage: 24kB
+                                 Buffers: shared hit=36
+                                 ->  Seq Scan on payments  (cost=0.00..61.83 rows=1722 width=23) (actual time=0.005..0.598 rows=1722 loops=1)
+                                       Filter: ((business_date_ist >= '2026-06-07'::date) AND (business_date_ist <= '2026-12-07'::date))
+                                       Buffers: shared hit=36
+         ->  Hash  (cost=6.02..6.02 rows=12 width=48) (actual time=0.081..0.082 rows=12 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=3
+               ->  Subquery Scan on rfd  (cost=5.75..6.02 rows=12 width=48) (actual time=0.071..0.076 rows=12 loops=1)
+                     Buffers: shared hit=3
+                     ->  HashAggregate  (cost=5.75..5.90 rows=12 width=48) (actual time=0.070..0.074 rows=12 loops=1)
+                           Group Key: refunds.location_id
+                           Batches: 1  Memory Usage: 24kB
+                           Buffers: shared hit=3
+                           ->  Seq Scan on refunds  (cost=0.00..4.50 rows=100 width=24) (actual time=0.009..0.032 rows=100 loops=1)
+                                 Filter: ((business_date_ist >= '2026-06-07'::date) AND (business_date_ist <= '2026-12-07'::date))
+                                 Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=381
+ Planning Time: 2.770 ms
+ Execution Time: 1.839 ms
+(41 rows)
+
+
+=== BASELINE OLTP QUERY 2: MEMBERSHIP LIFECYCLE & SNAPSHOT (2026-06-07..2026-12-07) ===
+                                                                            QUERY PLAN
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=262.26..262.44 rows=70 width=590) (actual time=3.816..3.821 rows=12 loops=1)
+   Sort Key: l.code
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=60
+   ->  Hash Left Join  (cost=249.03..260.12 rows=70 width=590) (actual time=3.700..3.720 rows=12 loops=1)
+         Hash Cond: (l.id = lc.location_id)
+         Filter: ((sn.location_id IS NOT NULL) OR (lc.location_id IS NOT NULL))
+         Buffers: shared hit=60
+         ->  Hash Left Join  (cost=120.62..131.52 rows=70 width=566) (actual time=2.264..2.276 rows=12 loops=1)
+               Hash Cond: (l.id = sn.location_id)
+               Buffers: shared hit=31
+               ->  Seq Scan on locations l  (cost=0.00..10.70 rows=70 width=502) (actual time=0.007..0.009 rows=12 loops=1)
+                     Buffers: shared hit=1
+               ->  Hash  (cost=120.47..120.47 rows=12 width=64) (actual time=2.250..2.252 rows=12 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=30
+                     ->  Subquery Scan on sn  (cost=120.20..120.47 rows=12 width=64) (actual time=2.240..2.248 rows=12 loops=1)
+                           Buffers: shared hit=30
+                           ->  HashAggregate  (cost=120.20..120.35 rows=12 width=64) (actual time=2.239..2.245 rows=12 loops=1)
+                                 Group Key: s.location_id
+                                 Batches: 1  Memory Usage: 24kB
+                                 Buffers: shared hit=30
+                                 ->  Hash Join  (cost=13.38..64.24 rows=1722 width=24) (actual time=0.055..1.011 rows=1722 loops=1)
+                                       Hash Cond: (s.plan_id = p.id)
+                                       Buffers: shared hit=30
+                                       ->  Seq Scan on member_subscriptions s  (cost=0.00..46.22 rows=1722 width=28) (actual time=0.016..0.282 rows=1722 loops=1)
+                                             Buffers: shared hit=29
+                                       ->  Hash  (cost=11.50..11.50 rows=150 width=12) (actual time=0.021..0.022 rows=8 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                             Buffers: shared hit=1
+                                             ->  Seq Scan on membership_plans p  (cost=0.00..11.50 rows=150 width=12) (actual time=0.011..0.015 rows=8 loops=1)
+                                                   Buffers: shared hit=1
+         ->  Hash  (cost=128.26..128.26 rows=12 width=40) (actual time=1.422..1.422 rows=12 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=29
+               ->  Subquery Scan on lc  (cost=128.02..128.26 rows=12 width=40) (actual time=1.405..1.412 rows=12 loops=1)
+                     Buffers: shared hit=29
+                     ->  HashAggregate  (cost=128.02..128.14 rows=12 width=40) (actual time=1.403..1.408 rows=12 loops=1)
+                           Group Key: s_1.location_id
+                           Batches: 1  Memory Usage: 24kB
+                           Buffers: shared hit=29
+                           ->  Seq Scan on member_subscriptions s_1  (cost=0.00..46.22 rows=1722 width=32) (actual time=0.003..0.203 rows=1722 loops=1)
+                                 Buffers: shared hit=29
+ Planning:
+   Buffers: shared hit=211
+ Planning Time: 2.324 ms
+ Execution Time: 4.140 ms
+(47 rows)
+
+
+=== BASELINE OLTP QUERY 3: ATTENDANCE BY CLASS (2026-06-07..2026-12-07) ===
+                                                                                   QUERY PLAN
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=3711.87..3711.93 rows=27 width=379) (actual time=32.547..32.556 rows=72 loops=1)
+   Sort Key: (GREATEST(COALESCE(ba.book_attended, '0'::bigint), COALESCE(pa.phys_attended, '0'::bigint))) DESC, fc.class_code
+   Sort Method: quicksort  Memory: 37kB
+   Buffers: shared hit=1166
+   ->  Hash Join  (cost=3666.97..3711.23 rows=27 width=379) (actual time=32.210..32.511 rows=72 loops=1)
+         Hash Cond: (s.location_id = l.id)
+         Buffers: shared hit=1163
+         ->  Hash Left Join  (cost=3655.40..3699.38 rows=78 width=129) (actual time=32.191..32.482 rows=72 loops=1)
+               Hash Cond: ((s.location_id = pa.location_id) AND (s.fitness_class_id = pa.fitness_class_id))
+               Buffers: shared hit=1162
+               ->  Hash Left Join  (cost=2100.86..2144.44 rows=78 width=129) (actual time=21.881..22.162 rows=72 loops=1)
+                     Hash Cond: ((s.location_id = ba.location_id) AND (s.fitness_class_id = ba.fitness_class_id))
+                     Buffers: shared hit=553
+                     ->  Hash Join  (cost=208.20..251.36 rows=78 width=89) (actual time=3.511..3.778 rows=72 loops=1)
+                           Hash Cond: (s.fitness_class_id = fc.id)
+                           Buffers: shared hit=45
+                           ->  GroupAggregate  (cost=204.58..244.98 rows=218 width=32) (actual time=3.468..3.722 rows=72 loops=1)
+                                 Group Key: s.location_id, s.fitness_class_id
+                                 Buffers: shared hit=43
+                                 ->  Sort  (cost=204.58..210.04 rows=2184 width=38) (actual time=3.429..3.482 rows=2184 loops=1)
+                                       Sort Key: s.location_id, s.fitness_class_id, (CASE WHEN ((s.schedule_status)::text <> 'CANCELLED'::text) THEN s.id ELSE NULL::bigint END)
+                                       Sort Method: quicksort  Memory: 267kB
+                                       Buffers: shared hit=43
+                                       ->  Hash Join  (cost=3.62..83.45 rows=2184 width=38) (actual time=0.031..1.178 rows=2184 loops=1)
+                                             Hash Cond: (s.fitness_class_id = fc_1.id)
+                                             Buffers: shared hit=43
+                                             ->  Seq Scan on class_schedules s  (cost=0.00..73.76 rows=2184 width=38) (actual time=0.003..0.482 rows=2184 loops=1)
+                                                   Filter: ((session_date_ist >= '2026-06-07'::date) AND (session_date_ist <= '2026-12-07'::date))
+                                                   Buffers: shared hit=41
+                                             ->  Hash  (cost=2.72..2.72 rows=72 width=8) (actual time=0.020..0.021 rows=72 loops=1)
+                                                   Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                                                   Buffers: shared hit=2
+                                                   ->  Seq Scan on fitness_classes fc_1  (cost=0.00..2.72 rows=72 width=8) (actual time=0.002..0.009 rows=72 loops=1)
+                                                         Buffers: shared hit=2
+                           ->  Hash  (cost=2.72..2.72 rows=72 width=57) (actual time=0.032..0.035 rows=72 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 15kB
+                                 Buffers: shared hit=2
+                                 ->  Seq Scan on fitness_classes fc  (cost=0.00..2.72 rows=72 width=57) (actual time=0.004..0.014 rows=72 loops=1)
+                                       Buffers: shared hit=2
+                     ->  Hash  (cost=1889.39..1889.39 rows=218 width=56) (actual time=18.350..18.352 rows=72 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 15kB
+                           Buffers: shared hit=508
+                           ->  Subquery Scan on ba  (cost=1885.03..1889.39 rows=218 width=56) (actual time=18.326..18.337 rows=72 loops=1)
+                                 Buffers: shared hit=508
+                                 ->  HashAggregate  (cost=1885.03..1887.21 rows=218 width=56) (actual time=18.325..18.333 rows=72 loops=1)
+                                       Group Key: s_1.location_id, s_1.fitness_class_id
+                                       Batches: 1  Memory Usage: 48kB
+                                       Buffers: shared hit=508
+                                       ->  Hash Join  (cost=104.68..1042.05 rows=30654 width=33) (actual time=0.855..11.448 rows=30654 loops=1)
+                                             Hash Cond: (s_1.fitness_class_id = fc_2.id)
+                                             Buffers: shared hit=508
+                                             ->  Hash Right Join  (cost=101.06..953.22 rows=30654 width=33) (actual time=0.819..8.029 rows=30654 loops=1)
+                                                   Hash Cond: (cb.schedule_id = s_1.id)
+                                                   Buffers: shared hit=506
+                                                   ->  Seq Scan on class_bookings cb  (cost=0.00..771.54 rows=30654 width=25) (actual time=0.008..2.079 rows=30654 loops=1)
+                                                         Buffers: shared hit=465
+                                                   ->  Hash  (cost=73.76..73.76 rows=2184 width=24) (actual time=0.797..0.797 rows=2184 loops=1)
+                                                         Buckets: 4096  Batches: 1  Memory Usage: 152kB
+                                                         Buffers: shared hit=41
+                                                         ->  Seq Scan on class_schedules s_1  (cost=0.00..73.76 rows=2184 width=24) (actual time=0.004..0.422 rows=2184 loops=1)
+                                                               Filter: ((session_date_ist >= '2026-06-07'::date) AND (session_date_ist <= '2026-12-07'::date))
+                                                               Buffers: shared hit=41
+                                             ->  Hash  (cost=2.72..2.72 rows=72 width=8) (actual time=0.027..0.028 rows=72 loops=1)
+                                                   Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                                                   Buffers: shared hit=2
+                                                   ->  Seq Scan on fitness_classes fc_2  (cost=0.00..2.72 rows=72 width=8) (actual time=0.010..0.017 rows=72 loops=1)
+                                                         Buffers: shared hit=2
+               ->  Hash  (cost=1551.26..1551.26 rows=218 width=24) (actual time=10.301..10.302 rows=72 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 12kB
+                     Buffers: shared hit=609
+                     ->  Subquery Scan on pa  (cost=1546.90..1551.26 rows=218 width=24) (actual time=10.283..10.292 rows=72 loops=1)
+                           Buffers: shared hit=609
+                           ->  HashAggregate  (cost=1546.90..1549.08 rows=218 width=24) (actual time=10.283..10.288 rows=72 loops=1)
+                                 Group Key: s_2.location_id, s_2.fitness_class_id
+                                 Batches: 1  Memory Usage: 40kB
+                                 Buffers: shared hit=609
+                                 ->  Hash Join  (cost=104.68..1288.26 rows=34486 width=24) (actual time=0.365..8.405 rows=23147 loops=1)
+                                       Hash Cond: (s_2.fitness_class_id = fc_3.id)
+                                       Buffers: shared hit=609
+                                       ->  Hash Right Join  (cost=101.06..1188.78 rows=34486 width=24) (actual time=0.342..6.595 rows=23147 loops=1)
+                                             Hash Cond: (ar.schedule_id = s_2.id)
+                                             Buffers: shared hit=607
+                                             ->  Seq Scan on attendance_records ar  (cost=0.00..997.08 rows=34486 width=16) (actual time=0.010..3.716 rows=34486 loops=1)
+                                                   Filter: ((attendance_status)::text <> 'VOIDED'::text)
+                                                   Buffers: shared hit=566
+                                             ->  Hash  (cost=73.76..73.76 rows=2184 width=24) (actual time=0.327..0.327 rows=2184 loops=1)
+                                                   Buckets: 4096  Batches: 1  Memory Usage: 152kB
+                                                   Buffers: shared hit=41
+                                                   ->  Seq Scan on class_schedules s_2  (cost=0.00..73.76 rows=2184 width=24) (actual time=0.006..0.200 rows=2184 loops=1)
+                                                         Filter: ((session_date_ist >= '2026-06-07'::date) AND (session_date_ist <= '2026-12-07'::date))
+                                                         Buffers: shared hit=41
+                                       ->  Hash  (cost=2.72..2.72 rows=72 width=8) (actual time=0.017..0.017 rows=72 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                                             Buffers: shared hit=2
+                                             ->  Seq Scan on fitness_classes fc_3  (cost=0.00..2.72 rows=72 width=8) (actual time=0.008..0.011 rows=72 loops=1)
+                                                   Buffers: shared hit=2
+         ->  Hash  (cost=10.70..10.70 rows=70 width=266) (actual time=0.012..0.012 rows=12 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on locations l  (cost=0.00..10.70 rows=70 width=266) (actual time=0.005..0.006 rows=12 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=433
+ Planning Time: 3.897 ms
+ Execution Time: 32.781 ms
+(105 rows)

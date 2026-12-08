@@ -1,0 +1,21 @@
+# Test profile configuration (no hardcoded credentials; supply test DB passwords via env vars)
+fitnexus:
+  datasource:
+    transactional:
+      url: ${FITNEXUS_TEST_TX_DB_URL:jdbc:postgresql://localhost:5433/fitnexus_transactional_test}
+      username: ${FITNEXUS_TEST_TX_DB_USERNAME:fitnexus_tx_user}
+      password: ${FITNEXUS_TEST_TX_DB_PASSWORD}
+    reporting:
+      url: ${FITNEXUS_TEST_RPT_DB_URL:jdbc:postgresql://localhost:5433/fitnexus_reporting_test}
+      username: ${FITNEXUS_TEST_RPT_DB_USERNAME:fitnexus_rpt_user}
+      password: ${FITNEXUS_TEST_RPT_DB_PASSWORD}
+  etl:
+    enabled: false
+    consistency-check-enabled: false
+  flyway:
+    transactional:
+      enabled: true
+    reporting:
+      enabled: true
+  seed:
+    enabled: false

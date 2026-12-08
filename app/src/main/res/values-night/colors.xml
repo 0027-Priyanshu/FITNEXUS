@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Emerald Brand Palette (Dark) -->
+    <color name="emerald_primary">#34D399</color>
+    <color name="emerald_primary_dark">#10B981</color>
+    <color name="emerald_deep">#064E3B</color>
+    <color name="emerald_container">#065F46</color>
+    <color name="emerald_on_container">#D1FAE5</color>
+    <color name="emerald_accent">#6EE7B7</color>
+
+    <!-- Surfaces & Text (Dark) -->
+    <color name="bg_canvas">#0B120F</color>
+    <color name="bg_surface">#121D18</color>
+    <color name="bg_surface_elevated">#192821</color>
+    <color name="stroke_subtle">#24382F</color>
+    <color name="text_primary">#ECFDF5</color>
+    <color name="text_secondary">#A7B8B0</color>
+    <color name="text_muted">#7C9087</color>
+
+    <!-- Semantic Analytics Colors (Dark) -->
+    <color name="status_success">#34D399</color>
+    <color name="status_success_bg">#064E3B</color>
+    <color name="status_warning">#FBBF24</color>
+    <color name="status_warning_bg">#451A03</color>
+    <color name="status_error">#F87171</color>
+    <color name="status_error_bg">#450A0A</color>
+    <color name="status_info">#38BDF8</color>
+    <color name="status_info_bg">#0C4A6E</color>
+
+    <!-- Chart Palette (Dark) -->
+    <color name="chart_net_line">#34D399</color>
+    <color name="chart_net_fill_top">#5534D399</color>
+    <color name="chart_net_fill_bottom">#0534D399</color>
+    <color name="chart_gross_bar">#2D4439</color>
+    <color name="chart_grid">#1E3028</color>
+</resources>

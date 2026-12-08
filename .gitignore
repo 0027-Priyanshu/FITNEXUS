@@ -1,0 +1,74 @@
+# Gradle caches and all build outputs
+.gradle/
+**/.gradle/
+/build
+**/build/
+/captures
+.externalNativeBuild
+.cxx
+backend/out/
+out/
+!gradle/wrapper/gradle-wrapper.jar
+!backend/gradle/wrapper/gradle-wrapper.jar
+
+# Local environment & machine configuration
+/local.properties
+local.properties
+.env
+.env.local
+.env.*
+!.env.example
+!.env.*.example
+!.env.sample
+!.env.template
+.fitnexus-dev/
+
+# Machine-specific IDE files (preserve .idea/.gitignore & One-Click Run config)
+*.iml
+.idea/*
+!.idea/.gitignore
+!.idea/runConfigurations/
+.idea/runConfigurations/*
+!.idea/runConfigurations/app.xml
+
+# Signing keys and credentials
+*.jks
+*.keystore
+*.p12
+*.pk8
+*.pem
+*.key
+*.pfx
+*.bks
+keystore.properties
+signing.properties
+
+# Android binaries, heap dumps, DB dumps, logs & OS artifacts
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+*.hprof
+*.dump
+*.log
+hs_err_pid*.log
+replay_pid*.log
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+
+# Verbose benchmark stdout captures & host system process dumps (keep summary JSONs & EXPLAIN plans)
+mixed_stdout.txt
+reporting_stdout.txt
+stress_stdout.txt
+transactional_stdout.txt
+system_metrics.txt
+
+# Ignore all Markdown files except root README.md
+*.md
+*.markdown
+!/README.md

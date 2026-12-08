@@ -1,0 +1,25 @@
+# Local macOS profile — supply DB credentials via environment variables (see .env.example)
+fitnexus:
+  datasource:
+    transactional:
+      url: ${FITNEXUS_TX_DB_URL:jdbc:postgresql://localhost:5432/fitnexus_transactional}
+      username: ${FITNEXUS_TX_DB_USERNAME:fitnexus_tx_user}
+    reporting:
+      url: ${FITNEXUS_RPT_DB_URL:jdbc:postgresql://localhost:5432/fitnexus_reporting}
+      username: ${FITNEXUS_RPT_DB_USERNAME:fitnexus_rpt_user}
+  flyway:
+    transactional:
+      enabled: true
+    reporting:
+      enabled: true
+  seed:
+    enabled: ${FITNEXUS_SEED_ENABLED:false}
+
+spring:
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    com.fitnexus: INFO
+    org.flywaydb: INFO

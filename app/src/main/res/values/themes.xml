@@ -1,0 +1,40 @@
+<resources>
+    <style name="Base.Theme.FITNEXUS" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/emerald_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/emerald_container</item>
+        <item name="colorOnPrimaryContainer">@color/emerald_on_container</item>
+        <item name="colorSecondary">@color/emerald_primary_dark</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/emerald_container</item>
+        <item name="colorOnSecondaryContainer">@color/emerald_on_container</item>
+        <item name="android:colorBackground">@color/bg_canvas</item>
+        <item name="colorSurface">@color/bg_surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/stroke_subtle</item>
+        <item name="colorError">@color/status_error</item>
+    </style>
+
+    <style name="Theme.FITNEXUS" parent="Base.Theme.FITNEXUS" />
+
+    <style name="Widget.Fitnexus.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/bg_surface</item>
+        <item name="strokeColor">@color/stroke_subtle</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="Widget.Fitnexus.FilterChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/bg_surface</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipStrokeColor">@color/stroke_subtle</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">20dp</item>
+    </style>
+
+    <style name="Widget.Fitnexus.BottomNav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/emerald_container</item>
+    </style>
+</resources>

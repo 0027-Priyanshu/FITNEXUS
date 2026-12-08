@@ -1,0 +1,80 @@
+spring:
+  application:
+    name: fitnexus-backend
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+  jackson:
+    time-zone: Asia/Kolkata
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${SERVER_PORT:8080}
+
+fitnexus:
+  localization:
+    timezone: ${FITNEXUS_TIMEZONE:Asia/Kolkata}
+    currency: ${FITNEXUS_CURRENCY:INR}
+  datasource:
+    transactional:
+      url: ${FITNEXUS_TX_DB_URL}
+      username: ${FITNEXUS_TX_DB_USERNAME}
+      password: ${FITNEXUS_TX_DB_PASSWORD}
+      driver-class-name: org.postgresql.Driver
+      hikari:
+        pool-name: fitnexus-tx-pool
+        maximum-pool-size: 10
+        minimum-idle: 2
+        connection-timeout: 10000
+    reporting:
+      url: ${FITNEXUS_RPT_DB_URL}
+      username: ${FITNEXUS_RPT_DB_USERNAME}
+      password: ${FITNEXUS_RPT_DB_PASSWORD}
+      driver-class-name: org.postgresql.Driver
+      hikari:
+        pool-name: fitnexus-rpt-pool
+        maximum-pool-size: 15
+        minimum-idle: 2
+        connection-timeout: 10000
+  flyway:
+    transactional:
+      enabled: false
+      locations: classpath:db/migration/transactional
+    reporting:
+      enabled: false
+      locations: classpath:db/migration/reporting
+  etl:
+    enabled: ${FITNEXUS_ETL_ENABLED:false}
+    schedule-cron: ${FITNEXUS_ETL_SCHEDULE_CRON:0 */5 * * * *}
+    batch-size: ${FITNEXUS_ETL_BATCH_SIZE:500}
+    lookback-seconds: ${FITNEXUS_ETL_LOOKBACK_SECONDS:120}
+    max-retries: ${FITNEXUS_ETL_MAX_RETRIES:3}
+    consistency-check-enabled: ${FITNEXUS_CONSISTENCY_CHECK_ENABLED:false}
+  seed:
+    enabled: ${FITNEXUS_SEED_ENABLED:false}
+    location-count: ${FITNEXUS_SEED_LOCATION_COUNT:12}
+    member-count: ${FITNEXUS_SEED_MEMBER_COUNT:1500}
+    months-of-history: ${FITNEXUS_SEED_MONTHS:6}
+    random-seed: ${FITNEXUS_SEED_RANDOM:20260401}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
